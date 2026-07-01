@@ -282,6 +282,20 @@ if (strpos($dash,"Dashboard | Ourcoincash") !== false){
         preg_match('/name="csrf_token_name".*?value="([^"]+)"/', $faucet, $res);
         $csrf = $res[1] ?? '';
 
+        // Ekstrak informasi jumlah klaim tersisa
+        preg_match('/<h4[^>]*class="lh-1\s+mb-1"[^>]*>([^<]+)<\/h4>\s*<h6[^>]*>claims\s+left<\/h6>/is', $faucet, $claim_matches);
+        $claims_left = $claim_matches[1] ?? 'Unknown';
+        echo putih . "Claims Left: " . kuning . $claims_left . "\n";
+
+        if ($claims_left !== 'Unknown') {
+            $parts = explode('/', $claims_left);
+            $left = (int)trim($parts[0]);
+            if ($left <= 0) {
+                echo merah . "\n[INFO] Klaim hari ini sudah habis (0 claims left). Bot berhenti.\n\n" . reset;
+                exit;
+            }
+        }
+
         // Ekstrak token khusus
         preg_match('/name="token"\s*value="([^"]+)"/', $faucet, $tokens);
         $token = $tokens[1] ?? '';
@@ -319,7 +333,7 @@ if (strpos($dash,"Dashboard | Ourcoincash") !== false){
         // Kirim verifikasi claim faucet
         $url = host . "/faucet/verify";
         $claim = requests($url, "POST", $data, $b);
-        print_r($claim);
+        // print_r($claim);
         if ($claim == "ngelek" || strpos($claim, "Just a moment") !== false) {
             bypassCloudflare($config, $configFile, $url);
             $coki = $config['cookie'];
