@@ -319,7 +319,7 @@ if (strpos($dash,"Dashboard | Ourcoincash") !== false){
         // Kirim verifikasi claim faucet
         $url = host . "/faucet/verify";
         $claim = requests($url, "POST", $data, $b);
-        // print_r($claim);
+        print_r($claim);
         if ($claim == "ngelek" || strpos($claim, "Just a moment") !== false) {
             bypassCloudflare($config, $configFile, $url);
             $coki = $config['cookie'];
